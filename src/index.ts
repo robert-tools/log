@@ -39,9 +39,23 @@ const makeLogger = (type: LogType) => (msg: string, opts?: LogOpts) => {
  * @returns {string} 📤 The colorized message as a string.
  */
 export const colorize = (msg: string, bg: string, fg: string, pad = '  ') => {
-    const colorSet = `${pad}${fg} ${bg}${pad}`;
+    const colorSet = `${fg}${bg}`;
+    // const colorSet = `${pad}${fg} ${bg}${pad}`;
     const result = `${colorSet}${pad}${msg}${pad}${colors.Reset} `;
+    // const result = `${colorSet}${pad}${msg}${pad}${colors.Reset} `;
     return msg !== '' ? `${result}` : '';
+};
+
+/**
+ * 🎯 Calculates the necessary spaces for a log type based on its length and the total length.
+ * @param input ➡️ relevant string.
+ * @param total ➡️ The total length to compare against for spacing.
+ * @returns {string} 📤 The calculated spaces as a string.
+ */
+export const getSpaces = (input: string, total = 6) => {
+    const needSpaces = input.length < total;
+    const spaces = needSpaces ? ' '.repeat((total - input.length) / 2) : '';
+    return spaces;
 };
 
 /**
@@ -88,12 +102,12 @@ export class LOG {
     static logger(type: LogType, msg: string, opts?: LogOpts) {
         const color = getColorSet(type);
         const icon = opts?.icon || '';
+        const autoPad = opts?.autoPad ?? true;
         const isInline = type === LogType.INLINE || type === LogType.DEFAULT;
-        // const needSpaces = type.length < 4;
-        // const spaces = needSpaces ? ' '.repeat((4 - type.length) / 2) : '';
+        const spaces = getSpaces(type);
         const txt = isInline ? '' : `[${color.id}]`;
-        // const txt = isInline ? '' : `[${spaces}${color.id}${spaces}]`;
-        const status = LOG.colorize(txt, color.bg, color.fg);
+        const pad = autoPad ? spaces : '';
+        const status = LOG.colorize(txt, color.bg, color.fg, pad);
         const isNewline = type !== LogType.INLINE;
         LOG.output(`${status}${icon}${msg}${isNewline ? '\n' : ''}`);
     }

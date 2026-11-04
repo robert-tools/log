@@ -1,7 +1,20 @@
 /**
  * @jest-environment node
  */
-import { LOG, CI, _LOG, green } from './index';
+import {
+    LOG,
+    CI,
+    _LOG,
+    green,
+    getSpaces,
+    yellow,
+    magenta,
+    red,
+    white,
+    blue,
+    cyan,
+    black,
+} from './index';
 import type { COLOR_SET, LogOpts } from './index.d';
 import * as readline from 'readline';
 import { COLOR_SETS, LogType } from './index.config';
@@ -11,15 +24,45 @@ const clearOutput = true; // for debugging purposes
 
 let spyLog: jest.SpyInstance;
 let spyColorize: jest.SpyInstance;
-describe('test logger', () => {
-    it('should format the message correctly', () => {
-        const spyOutput = jest.spyOn(LOG, 'output');
+describe('getSpaces', () => {
+    const FN = getSpaces;
+    it('should return correct spaces for short type', () => {
+        expect(FN('OK')).toEqual('  ');
+        expect(FN('INFO')).toEqual(' ');
+    });
+    it('should return empty string for long type', () => {
+        expect(FN('DEFAULT')).toBe('');
+    });
+});
+
+describe('test Logger', () => {
+    let spyOutput: jest.SpyInstance;
+    beforeEach(() => {
+        spyOutput = jest.spyOn(LOG, 'output');
+    });
+    afterEach(() => {
+        spyOutput.mockRestore();
+    });
+    it('should format the message correctly for 2 character type', () => {
         const msg = 'Test LOGGING message';
         const type = LogType.OK;
         LOG.logger(type, msg, {});
-        const result = `  ${colors.FgBlack} ${colors.BgGreen}    [${type}]  ${colors.Reset} ${msg}\n`;
+        const result = `${colors.FgBlack}${colors.BgGreen}  [${type}]  ${colors.Reset} ${msg}\n`;
         expect(spyOutput).toHaveBeenCalledWith(result);
-        spyOutput.mockRestore();
+    });
+    it('should format the message correctly for 4 character type', () => {
+        const msg = 'Test LOGGING message';
+        const type = LogType.INFO;
+        LOG.logger(type, msg, {});
+        const result = `${colors.FgBlack}${colors.BgWhite} [${type}] ${colors.Reset} ${msg}\n`;
+        expect(spyOutput).toHaveBeenCalledWith(result);
+    });
+    it('should format the message correctly for 2 character type without auto-padding', () => {
+        const msg = 'Test LOGGING message';
+        const type = LogType.OK;
+        LOG.logger(type, msg, { autoPad: false });
+        const result = `${colors.FgBlack}${colors.BgGreen}[${type}]${colors.Reset} ${msg}\n`;
+        expect(spyOutput).toHaveBeenCalledWith(result);
     });
 });
 
@@ -100,7 +143,8 @@ describe('log library', () => {
                 const id = CASE.id;
                 const isEmpty = id === 'DEFAULT' || id === 'INLINE';
                 const status = isEmpty ? '' : `[${CASE.id}]`;
-                const EXPECTED = [status, colorSet.bg, colorSet.fg];
+                const spaces = getSpaces(CASE.id);
+                const EXPECTED = [status, colorSet.bg, colorSet.fg, spaces];
                 it(`${CASE.test}`, () => {
                     const opts: LogOpts = {};
                     if (hasNewline) {
@@ -273,9 +317,17 @@ describe('class: _LOG', () => {
     });
 });
 describe('shortcuts', () => {
+    const _ = (fg: string, bg: string = colors.BgBlack) =>
+        `${bg}${colors[('Fg' + fg) as keyof typeof colors]}`;
+    const BLACK = `${colors.BgWhite}${colors.FgBlack}`;
     it('should colorize text correctly', () => {
-        expect(green('foo')).toEqual(
-            `${colors.BgBlack} ${colors.FgGreen}foo${colors.Reset} `
-        );
+        expect(green('foo')).toEqual(`${_('Green')}foo${colors.Reset} `);
+        expect(yellow('foo')).toEqual(`${_('Yellow')}foo${colors.Reset} `);
+        expect(red('foo')).toEqual(`${_('Red')}foo${colors.Reset} `);
+        expect(white('foo')).toEqual(`${_('White')}foo${colors.Reset} `);
+        expect(blue('foo')).toEqual(`${_('Blue')}foo${colors.Reset} `);
+        expect(magenta('foo')).toEqual(`${_('Magenta')}foo${colors.Reset} `);
+        expect(cyan('foo')).toEqual(`${_('Cyan')}foo${colors.Reset} `);
+        expect(black('foo')).toEqual(`${BLACK}foo${colors.Reset} `);
     });
 });

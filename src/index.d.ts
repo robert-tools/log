@@ -16,4 +16,5 @@ export type COLOR_SET_ITEMS = {
 export type LogOpts = {
     icon?: string;
     newline?: boolean;
+    autoPad?: boolean;
 };

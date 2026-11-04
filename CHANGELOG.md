@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+### 🐛 Bugfix
+
+- calculate necessary spaces for log type based on string length and total length
+
+### 🗃️ API changes
+
+- add `autoPad` option to control automatic padding of log types
+
 ## 1.0.1
 
 ### 🗃️ API changes
