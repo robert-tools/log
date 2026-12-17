@@ -16,6 +16,7 @@ import {
     black,
 } from './index';
 import type { COLOR_SET, LogOpts } from './index.d';
+import { Terminal } from '@xterm/headless';
 import * as readline from 'readline';
 import { COLOR_SETS, LogType } from './index.config';
 import { colors } from '@robert.tools/colors';
@@ -43,6 +44,7 @@ describe('test Logger', () => {
     afterEach(() => {
         spyOutput.mockRestore();
     });
+
     it('should format the message correctly for 2 character type', () => {
         const msg = 'Test LOGGING message';
         const type = LogType.OK;
@@ -63,6 +65,71 @@ describe('test Logger', () => {
         LOG.logger(type, msg, { autoPad: false });
         const result = `${colors.FgBlack}${colors.BgGreen}[${type}]${colors.Reset} ${msg}\n`;
         expect(spyOutput).toHaveBeenCalledWith(result);
+    });
+
+    it('should overwrite the previous line', async () => {
+        const terminal = new Terminal({
+            allowProposedApi: true,
+        });
+
+        const spy = jest
+            .spyOn(process.stdout, 'write')
+            .mockImplementation((chunk) => {
+                terminal.write(chunk.toString());
+                return true;
+            });
+
+        const originalTTY = process.stdout.isTTY;
+        process.stdout.isTTY = true;
+
+        LOG.OK('Old');
+        LOG.OK('Updated', { overwrite: true });
+
+        await new Promise<void>((resolve) => {
+            terminal.write('', resolve);
+        });
+
+        const result = terminal.buffer.active
+            .getLine(0)
+            ?.translateToString(true);
+
+        process.stdout.isTTY = originalTTY;
+        spy.mockRestore();
+        terminal.dispose();
+
+        expect(result).toBe('  [OK]   Updated');
+    });
+    it('non-TTY could not overwrite the previous line', async () => {
+        const terminal = new Terminal({
+            allowProposedApi: true,
+        });
+
+        const spy = jest
+            .spyOn(process.stdout, 'write')
+            .mockImplementation((chunk) => {
+                terminal.write(chunk.toString());
+                return true;
+            });
+
+        const originalTTY = process.stdout.isTTY;
+        process.stdout.isTTY = false;
+
+        LOG.OK('Old');
+        LOG.OK('Updated', { overwrite: true });
+
+        await new Promise<void>((resolve) => {
+            terminal.write('', resolve);
+        });
+
+        const result = terminal.buffer.active
+            .getLine(0)
+            ?.translateToString(true);
+
+        process.stdout.isTTY = originalTTY;
+        spy.mockRestore();
+        terminal.dispose();
+
+        expect(result).toBe('  [OK]   Old');
     });
 });
 

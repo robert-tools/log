@@ -2,6 +2,7 @@ import * as path from 'path';
 import type { COLOR_SET, LogItem, LogOpts } from './index.d';
 import { COLOR_SETS, LogType } from './index.config';
 import { colors } from '@robert.tools/colors';
+import * as readline from 'readline';
 
 // TODO: move to other file
 // const isMicrosoft = os.release().toLocaleLowerCase().includes('microsoft');
@@ -96,6 +97,12 @@ export class LOG {
         });
     }
     static colorize = colorize;
+    static clearPreviousLine = (line: number = 1) => {
+        if (!process.stdout.isTTY) return;
+        readline.moveCursor(process.stdout, 0, -line);
+        readline.clearLine(process.stdout, 0);
+        readline.cursorTo(process.stdout, 0);
+    };
     static output = (msg: string) => {
         process.stdout.write(`${msg}`);
     };
@@ -109,6 +116,9 @@ export class LOG {
         const pad = autoPad ? spaces : '';
         const status = LOG.colorize(txt, color.bg, color.fg, pad);
         const isNewline = type !== LogType.INLINE;
+        if (opts?.overwrite) {
+            LOG.clearPreviousLine();
+        }
         LOG.output(`${status}${icon}${msg}${isNewline ? '\n' : ''}`);
     }
     // static methods

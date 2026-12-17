@@ -17,4 +17,5 @@ export type LogOpts = {
     icon?: string;
     newline?: boolean;
     autoPad?: boolean;
+    overwrite?: boolean | number;
 };

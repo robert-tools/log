@@ -23,6 +23,8 @@ LOG.OK('hello'); // 'log: hello'
 After an npm install with `npm i` the following commands are available:
 
 * log wrapper: `LOG.OK('message'), LOG.FAIL('message')`
+* overwrite previous log line: `LOG.OK('message', { overwrite: true })`
+* overwrite 2nd previous log line: `LOG.OK('message', { overwrite: 2 })`
 * colorize logs: `colorize('message', colors.bgBlack, colors.fgGreen)`
 * shortcut for colors: `green('message')`, `yellow('message')`, ...
 * get info about calling fn: `getCallerInfo()`

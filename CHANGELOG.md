@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+### 🗃️ API changes
+
+- add `overwrite` option to control overwriting previous log lines
+
+### ⚠️ dependencies
+
+- add external dev dependency `@xterm/headless` to emulate the terminal in tests
+
 ## 1.1.0
 
 ### 🐛 Bugfix
